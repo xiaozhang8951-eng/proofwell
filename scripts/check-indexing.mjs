@@ -45,7 +45,7 @@ assert.ok(!articles.some(article => article.slug === 'how-to-choose-led-mask'));
 assert.ok(!getContentPaths().includes('/'));
 const article2 = articles.find(article => article.slug === 'how-led-masks-work');
 assert.ok(article2, 'Article 2 must exist');
-const releasedSlugs = ['how-led-masks-work', '633-vs-830-nm', 'irradiance-vs-fluence', 'red-vs-near-infrared', 'megelin-white-led-face-neck-mask', 'megelin-led-face-neck-mask', 'ulike-reglow-led-face-mask', 'ulike-reglow-vs-megelin-white-led-mask', 'amiro-5-in-1-light-therapy-mask', 'does-red-light-therapy-work', 'ulike-led-mask-comparison'];
+const releasedSlugs = ['how-led-masks-work', '633-vs-830-nm', 'irradiance-vs-fluence', 'red-vs-near-infrared', 'megelin-white-led-face-neck-mask', 'megelin-led-face-neck-mask', 'ulike-reglow-led-face-mask', 'ulike-reglow-vs-megelin-white-led-mask', 'amiro-5-in-1-light-therapy-mask', 'does-red-light-therapy-work', 'ulike-led-mask-comparison', 'collagen-vs-collagen-peptides'];
 const releasedArticles = [...articles].filter(article => releasedSlugs.includes(article.slug));
 assert.deepEqual(releasedArticles.map(article => article.slug).sort(), [...releasedSlugs].sort());
 for (const article of releasedArticles) {
@@ -57,10 +57,10 @@ for (const article of otherArticles) {
   assert.equal(isPublishedArticle(article), false, `Unexpected article publication: ${articleUrl(article)}`);
   assert.ok(!indexablePaths.includes(articleUrl(article)));
 }
-for (const route of ['/terms', '/sleep', '/nutrition', '/recovery', '/healthy-aging', '/supplements', '/wellness', '/wellness-technology']) {
+for (const route of ['/terms', '/sleep', '/recovery', '/healthy-aging', '/wellness', '/wellness-technology']) {
   assert.ok(!indexablePaths.includes(route), `Draft/placeholder indexed: ${route}`);
 }
-for (const route of ['/', '/about', '/editorial-policy', '/affiliate-disclosure', '/privacy-policy', '/contact', '/science', '/topics']) {
+for (const route of ['/', '/about', '/editorial-policy', '/affiliate-disclosure', '/privacy-policy', '/contact', '/science', '/topics', '/nutrition', '/supplements']) {
   assert.ok(indexablePaths.includes(route), `Public page missing: ${route}`);
 }
 const fixture = { ...article2, published: '2020-01-01', draft: false, noindex: false };

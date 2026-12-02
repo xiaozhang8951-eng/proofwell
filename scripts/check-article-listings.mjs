@@ -106,6 +106,25 @@ try {
     await expect(page.locator('#device-catalog')).toBeInViewport();
     await expect(page.locator('[data-product-id]').first()).toHaveAttribute('data-product-id', 'ulike-reglow-360');
     await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true }).getByRole('link', { name: 'Buying Guides', exact: true })).toHaveAttribute('href', '/buying-guides');
+    for (const route of ['/nutrition', '/supplements']) {
+      await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
+      const collagenCard = page.locator('.article-card[href="/supplements/collagen-vs-collagen-peptides"]');
+      await expect(collagenCard).toHaveCount(1);
+      await expect(collagenCard).toContainText('SCIENCE GUIDE');
+      await expect(collagenCard).not.toContainText('DRAFT GUIDE');
+      await collagenCard.click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText("Collagen vs. Collagen Peptides: What's the Difference?");
+      await expect(page.locator('.article-faq details')).toHaveCount(6);
+      const hero = page.locator('.article-hero > img');
+      await expect.poll(() => hero.evaluate(image => image.complete && image.naturalWidth === 1536 && image.naturalHeight === 1024)).toBe(true);
+      const tables = page.locator('.prose .table-scroll');
+      await expect(tables).toHaveCount(2);
+      if (width === 390) for (const table of await tables.all()) {
+        await table.evaluate(node => node.scrollLeft = node.scrollWidth);
+        assert.ok(await table.evaluate(node => node.scrollLeft > 0), 'Collagen comparison tables scroll on phones');
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Collagen article overflow at ${width}`);
+    }
   }
   assert.deepEqual(failures, []);
   console.log(JSON.stringify({
