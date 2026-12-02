@@ -37,6 +37,11 @@ assert.ok(indexablePaths.every(route => publicPaths.includes(route)), 'Sitemap i
 assert.equal(publicPaths.filter(route => route === '/red-light-therapy').length, 1);
 assert.ok(indexablePaths.includes('/red-light-therapy'), 'Device hub must enter the sitemap');
 assert.ok(!getContentPaths().includes('/red-light-therapy'), 'Explicit page must not also be exported by the catch-all route');
+assert.equal(publicPaths.filter(route => route === '/buying-guides').length, 1);
+assert.ok(indexablePaths.includes('/buying-guides'), 'Buying Guides contains the published device guide');
+assert.ok(!getContentPaths().includes('/buying-guides'), 'The dedicated collection page must not collide with catch-all params');
+assert.ok(!publicPaths.includes('/buying-guides/how-to-choose-led-mask'), 'Deleted guide must not be exported');
+assert.ok(!articles.some(article => article.slug === 'how-to-choose-led-mask'));
 assert.ok(!getContentPaths().includes('/'));
 const article2 = articles.find(article => article.slug === 'how-led-masks-work');
 assert.ok(article2, 'Article 2 must exist');
@@ -82,6 +87,9 @@ const expectedUrls = indexablePaths.map(route => new URL(route, origin).href).so
 const generatedUrls = [...sitemap()].map(entry => entry.url).sort();
 assert.deepEqual(generatedUrls, expectedUrls, 'Sitemap generator differs from eligible public routes');
 assert.ok(fs.existsSync('out/sitemap.xml'), 'Run the production build before the indexing regression check');
+assert.ok(!fs.existsSync('out/buying-guides/how-to-choose-led-mask.html'));
+const redirects = fs.readFileSync('out/_redirects', 'utf8');
+assert.ok(redirects.includes('/buying-guides/how-to-choose-led-mask /red-light-therapy 301'));
 const xml = fs.readFileSync('out/sitemap.xml', 'utf8');
 assert.ok(!/<!DOCTYPE|<!ENTITY/i.test(xml), 'Unexpected XML entities');
 const exportedUrls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort();

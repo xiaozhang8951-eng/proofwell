@@ -5,7 +5,7 @@ import { topics } from './site';
 import { isEditorialDate } from './editorial';
 
 // Explicit App Router pages share the sitemap registry, but not catch-all params.
-const standalonePaths = ['/red-light-therapy'];
+const standalonePaths = ['/red-light-therapy', '/buying-guides'];
 
 export function getPublicPaths(articles = getArticles()): string[] {
   return [...new Set(['/', ...standalonePaths, ...Object.keys(categories).map(slug => `/${slug}`),
@@ -23,6 +23,8 @@ export function isPublishedArticle(article: Article, today = new Date().toISOStr
 }
 
 function hasCollectionContent(slug: string, articles: Article[]) {
+  // Buying Guides includes the published standalone device hub, not just MDX articles.
+  if (slug === 'buying-guides') return true;
   const category = categories[slug];
   return articles.some(article => category.sections ? category.sections.includes(article.section) :
     category.section ? article.section === category.section :

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RedLightTherapyHub() {
   return <div className={styles.hub}>
-    <nav className={styles.breadcrumbs} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Red light therapy</span></nav>
+    <nav className={styles.breadcrumbs} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/buying-guides">Buying Guides</Link><span aria-hidden="true">/</span><span aria-current="page">Red light therapy</span></nav>
     <header className={styles.hero}>
       <div><span className="eyebrow">THE PROOFWELL DEVICE GUIDE</span>
         <h1>Best red light therapy devices.</h1>
@@ -75,7 +75,7 @@ export default function RedLightTherapyHub() {
     </div></section>
     <aside className={styles.disclosure}><strong>Affiliate disclosure:</strong> ProofWell may earn a commission if you purchase through labeled affiliate links, at no additional cost to you. This guide uses supplied product records and existing desk-based reviews; we have not tested these devices. “Best” means a feature-based shortlist for your needs, not a clinical award. <Link href="/affiliate-disclosure">Read our disclosure.</Link></aside>
     <div className={styles.method}><span><Layers3 size={15}/> Treatment areas kept separate</span><span><Check size={15}/> Unknowns clearly marked</span><span><BookOpen size={15}/> Sources before sales claims</span></div>
-    <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Red light therapy devices', path: '/red-light-therapy' }]}/>
+    <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Buying Guides', path: '/buying-guides' }, { name: 'Red light therapy devices', path: '/red-light-therapy' }]}/>
     {productItemLists(therapyProducts, siteUrl).map(list => <JsonLd data={list} key={list['@id']}/>)}
     <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: hubFaqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) }}/>
   </div>;

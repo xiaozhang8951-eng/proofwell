@@ -48,6 +48,7 @@ try {
       return [...document.querySelectorAll('a[href]')].map(link => new URL(link.getAttribute('href'), 'https://proofwelllife.com').pathname);
     }, fs.readFileSync(file, 'utf8'));
     assert.ok(!result.some(route => hiddenPaths.has(route)), `Hidden entry still linked from ${file}`);
+    assert.ok(!result.includes('/buying-guides/how-to-choose-led-mask'), `Deleted guide still linked from ${file}`);
   }
   const sitemap = fs.readFileSync('out/sitemap.xml', 'utf8');
   for (const route of hiddenPaths) {
@@ -92,6 +93,19 @@ try {
       await expect(page.locator('.collection-label')).toContainText(`${count} ${count === 1 ? 'article' : 'articles'}`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${route} overflow at ${width}`);
     }
+    await page.goto(new URL('/buying-guides', base).href, { waitUntil: 'networkidle' });
+    await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute('href', 'https://proofwelllife.com/buying-guides');
+    await expect(page.locator('head meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+    const deviceGuide = page.getByRole('link', { name: 'Red Light Therapy Device Buying Guide', exact: true });
+    await expect(deviceGuide).toHaveCount(1);
+    await expect(deviceGuide).toHaveAttribute('href', '/red-light-therapy#device-catalog');
+    await expect(page.locator('.landing-page')).not.toContainText('8 Specs That Actually Matter');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Buying Guides overflow at ${width}`);
+    await deviceGuide.click();
+    await expect(page).toHaveURL(new URL('/red-light-therapy#device-catalog', base).href);
+    await expect(page.locator('#device-catalog')).toBeInViewport();
+    await expect(page.locator('[data-product-id]').first()).toHaveAttribute('data-product-id', 'ulike-reglow-360');
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true }).getByRole('link', { name: 'Buying Guides', exact: true })).toHaveAttribute('href', '/buying-guides');
   }
   assert.deepEqual(failures, []);
   console.log(JSON.stringify({
